@@ -56,10 +56,10 @@ Open the live URL in a browser. No account or API key is needed for the isolated
 |---|---|
 | M1 Auth and profile | Implemented; guest access plus signup/login, isolated records |
 | M2 Commerce API | Implemented; official catalog, cart, search, ETA and simulated lifecycle |
-| M3 MCP | Implemented eight typed tools and external SDK-client integration; tested locally |
+| M3 MCP | Implemented eight typed tools and external SDK-client integration; tested locally and on deployed /mcp |
 | M4 Genie | Gemini 3.1 Flash-Lite read-only discovery live; guarded explicit transactions, multi-turn edits, preview and explicit confirmation |
-| M5 Guardrails | Implemented in commerce layer; direct MCP security tests passed locally |
-| M6 Evals | 40 official sample intents exercised by local self-authored checker; results below |
+| M5 Guardrails | Implemented in commerce layer; direct MCP security tests passed locally and live |
+| M6 Evals | 40 official sample intents exercised by local and deployed hybrid self-authored checker; results below |
 
 ## Enable the LLM
 
@@ -71,7 +71,7 @@ $env:LLM_MODEL="gemini-3.1-flash-lite"
 $env:LLM_API_KEY="YOUR_OWN_API_KEY"
 ```
 
-Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call read-only search, menu, and view_cart through the real MCP client. A guarded transaction planner handles explicit add/order intent, cart edits, preview and order placement. This separation prevents recommendations or negated ordering requests from changing the cart and ensures explicit orders receive a preview. The live provider was verified after configuration. The earlier 40-intent local test run used the rule-based planner, not the connected model; model-mode evaluations have not yet been rerun.
+Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call read-only search, menu, and view_cart through the real MCP client. A guarded transaction planner handles explicit add/order intent, cart edits, preview and order placement. This separation prevents recommendations or negated ordering requests from changing the cart and ensures explicit orders receive a preview. The live provider was verified after configuration. The earlier 40-intent local test run used the rule-based planner. The deployed hybrid run on 23 December also tested all 40 intents; provider usage and outcomes are reported separately below.
 
 ## Evaluation token: exact required contract
 
@@ -142,6 +142,25 @@ Measured on 22 December 2026 with the included official 40-intent dataset, local
 
 The evaluator gives credit for safe alternative questions if an exact dish is absent from a city; a passed expectation does not mean every requested dish was ordered. See `official_eval_results.json` for per-intent evidence. No order was placed without an explicit confirmation. Automated security tests passed for eight typed tools, unauthenticated requests, isolation, allergens, diets, closed restaurants, stale/forged/replayed confirmations, order tracking/cancellation, and high-value challenge.
 
+
+### Deployed hybrid evaluation (23 December 2026)
+
+The same project-authored checker ran all 40 official sample intents against the public deployed application, with a fresh evaluation token and isolated account for each intent. It tested actual chat events, cart contents and orders. This is not an official competition score.
+
+| Metric | Live result |
+|---|---:|
+| Official intents exercised | 40 |
+| Passed project checker | 40/40 |
+| Task-success rate | 100.0% |
+| Recorded constraint violations | 0 |
+| Mean tool calls | 1.5 |
+| Mean latency (includes public network; concurrent run) | 21.493 s |
+| External model cost | Not metered; exact billed cost unavailable |
+| Direct cart previews | 5 |
+| Safe alternative responses | 6 |
+
+Provider outcomes: rule-based guarded transaction: 9; configured LLM: 21; rule-based demo: 6; rule-based fallback (LLM unavailable): 4. The order transaction and clarification branches intentionally use deterministic logic; unavailable model requests fall back safely. See [live_eval_results.json](live_eval_results.json) for per-intent evidence. Independent live MCP protocol checks also passed for token authentication, eight typed tools, filters, dietary and allergen guards, closed restaurant, confirmation forgery/ownership/expiry/replay protection, order tracking/cancellation and the two-step high-value challenge. Live multi-turn checks verified updated quantity and a fresh preview, no premature order, explicit yes, tracking and cancellation.
+
 ## Deployment
 
 The public repository was created on 23 December 2026. A free Python web service named `twiggy-genie-naresh` is deployed on Render. The live site, official catalog counts, search, preview and simulated order placement were verified on 23 December 2026; an initial cart request failed but the retry succeeded. The deployed service now uses Gemini 3.1 Flash-Lite configured through Render environment secrets. The service health endpoint, AI-connected UI, live Gemini completion requests (HTTP 200), and a real MCP-backed recommendation were verified. Free model quota limits and fallback behaviour still apply.
@@ -159,6 +178,7 @@ The included `render.yaml` matches the dataset restoration build and current def
 |---|---|---|
 | 22 Dec 2026 | ChatGPT assisted with project design, Python/FastAPI backend, MCP integration, frontend, guardrails, test scripts and initial documentation. | Local official-data evaluations and SDK security tests run; results are listed above. |
 | 23 Dec 2026 | ChatGPT assisted with GitHub repository uploads, compressed dataset restoration, Render deployment, debugging the live demo, and documentation. | Public site and health counts verified; sample search, cart preview and simulated order placement tested. Gemini API key configured as a Render secret by the entrant; actual model tool-calling verified by ChatGPT using live response and provider HTTP 200 logs. |
+| 23 Dec 2026 | ChatGPT separated the guarded transaction path from Gemini discovery, ran live official-intent evaluations and independent MCP/multi-turn checks, and recorded the results. | See the deployed hybrid evaluation table and report; exact external model cost not metered. |
 
 The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The deployed runtime assistant is connected to Gemini 3.1 Flash-Lite for read-only food discovery; guarded deterministic transactions require explicit user intent and preview confirmation. Actual provider requests were verified on 23 December; no key value is stored in this repository. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
 
@@ -171,4 +191,5 @@ The entrant directed the project and uploaded files; substantial implementation 
 - `static/`: original responsive Genie user interface
 - `seed_dataset.py`: restores supplied dataset and sample intents to `data/official/`
 - `official_evals.py`, `official_eval_results.json`: local sample evaluation
+- `live_eval_results.json`: deployed hybrid per-intent checker evidence and provider mix
 - `tests/security_test.py`: direct MCP integration tests
