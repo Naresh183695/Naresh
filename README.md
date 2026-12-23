@@ -14,7 +14,7 @@ Detailed system diagram, data model and trade-offs: [ARCHITECTURE.md](ARCHITECTU
 Browser (Genie: chat, visible tool events, live cart)
      | /api/chat — newline-delimited stream
      v
-Genie planner (optional LLM + deterministic local fallback)
+Genie planner (Gemini discovery + guarded transaction planner)
      | Official MCP Python ClientSession over Streamable HTTP
      v
 /mcp — official MCP Python SDK, typed tools, Bearer token
@@ -57,7 +57,7 @@ Open the live URL in a browser. No account or API key is needed for the isolated
 | M1 Auth and profile | Implemented; guest access plus signup/login, isolated records |
 | M2 Commerce API | Implemented; official catalog, cart, search, ETA and simulated lifecycle |
 | M3 MCP | Implemented eight typed tools and external SDK-client integration; tested locally |
-| M4 Genie | Gemini 3.1 Flash-Lite live with MCP tool-calling; deterministic fallback for unavailable provider |
+| M4 Genie | Gemini 3.1 Flash-Lite read-only discovery live; guarded explicit transactions, multi-turn edits, preview and explicit confirmation |
 | M5 Guardrails | Implemented in commerce layer; direct MCP security tests passed locally |
 | M6 Evals | 40 official sample intents exercised by local self-authored checker; results below |
 
@@ -71,7 +71,7 @@ $env:LLM_MODEL="gemini-3.1-flash-lite"
 $env:LLM_API_KEY="YOUR_OWN_API_KEY"
 ```
 
-Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call search, menu, view_cart and add_to_cart through the real MCP client. Explicit confirmation and order placement remain outside model control. The live provider was verified after configuration. The earlier 40-intent local test run used the rule-based planner, not the connected model; model-mode evaluations have not yet been rerun.
+Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call read-only search, menu, and view_cart through the real MCP client. A guarded transaction planner handles explicit add/order intent, cart edits, preview and order placement. This separation prevents recommendations or negated ordering requests from changing the cart and ensures explicit orders receive a preview. The live provider was verified after configuration. The earlier 40-intent local test run used the rule-based planner, not the connected model; model-mode evaluations have not yet been rerun.
 
 ## Evaluation token: exact required contract
 
@@ -113,7 +113,7 @@ Each result has a typed output schema. Use `search_restaurants` or `get_menu` to
 - Totals above ₹2,000 require a second explicit confirmation; server-side challenge and UI confirmation flow both enforce this.
 - No automatic order placement in response to a food request. User must explicitly say yes.
 - Status simulator uses a 15-second interval: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. Cart, status and orders are persisted; cancellation is allowed before the out-for-delivery transition.
-- The current LLM planner is optional, and the local planner uses explicit pattern matching. Complex unrecognized natural-language requests may require clarification.
+- The Gemini planner handles open-ended discovery; explicit order/cart transactions use guarded pattern matching. Complex unrecognized natural-language requests may require clarification.
 
 ## Measured results
 
@@ -138,6 +138,8 @@ Measured on 22 December 2026 with the included official 40-intent dataset, local
 | Direct cart previews | 5 |
 | Safe alternative responses | 11 |
 
+**23 December regression update:** Initial live model testing found two explicit ordering requests produced suggestions without cart previews. The transaction path was separated from Gemini discovery and a read-only intent gate added. The corrected local regression run again passed 40/40 official intents, with 0 recorded constraint violations, 1.52 average tool calls and 0.427 s mean latency; all eight typed MCP/security tests passed. The first two previously failing intents were retested in the deployed hybrid mode and both produced valid previews without placing an order. These measurements are self-authored checks, not competition grading.
+
 The evaluator gives credit for safe alternative questions if an exact dish is absent from a city; a passed expectation does not mean every requested dish was ordered. See `official_eval_results.json` for per-intent evidence. No order was placed without an explicit confirmation. Automated security tests passed for eight typed tools, unauthenticated requests, isolation, allergens, diets, closed restaurants, stale/forged/replayed confirmations, order tracking/cancellation, and high-value challenge.
 
 ## Deployment
@@ -149,7 +151,7 @@ The public repository was created on 23 December 2026. A free Python web service
 - Health check: `/api/health`
 - Optional LLM environment variables: set in Render secrets, never commit credentials.
 
-The included `render.yaml` is a starting blueprint; use the build command above to restore the dataset. Free hosting may sleep or use ephemeral SQLite storage. Stable production use requires durable storage and monitoring. Availability through the event review period is not guaranteed by the current free plan.
+The included `render.yaml` matches the dataset restoration build and current default model. Supply `LLM_API_KEY` securely in Render. Free hosting may sleep or use ephemeral SQLite storage. Stable production use requires durable storage and monitoring. Availability through the event review period is not guaranteed by the current free plan.
 
 ## AI usage log
 
@@ -158,7 +160,7 @@ The included `render.yaml` is a starting blueprint; use the build command above 
 | 22 Dec 2026 | ChatGPT assisted with project design, Python/FastAPI backend, MCP integration, frontend, guardrails, test scripts and initial documentation. | Local official-data evaluations and SDK security tests run; results are listed above. |
 | 23 Dec 2026 | ChatGPT assisted with GitHub repository uploads, compressed dataset restoration, Render deployment, debugging the live demo, and documentation. | Public site and health counts verified; sample search, cart preview and simulated order placement tested. Gemini API key configured as a Render secret by the entrant; actual model tool-calling verified by ChatGPT using live response and provider HTTP 200 logs. |
 
-The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The deployed runtime assistant is connected to Gemini 3.1 Flash-Lite with a deterministic fallback. Actual provider requests were verified on 23 December; no key value is stored in this repository. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
+The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The deployed runtime assistant is connected to Gemini 3.1 Flash-Lite for read-only food discovery; guarded deterministic transactions require explicit user intent and preview confirmation. Actual provider requests were verified on 23 December; no key value is stored in this repository. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
 
 ## Files
 - `main.py`: ASGI application and REST contracts
