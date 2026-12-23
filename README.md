@@ -57,21 +57,21 @@ Open the live URL in a browser. No account or API key is needed for the isolated
 | M1 Auth and profile | Implemented; guest access plus signup/login, isolated records |
 | M2 Commerce API | Implemented; official catalog, cart, search, ETA and simulated lifecycle |
 | M3 MCP | Implemented eight typed tools and external SDK-client integration; tested locally |
-| M4 Genie | Conversational deterministic demo live; optional external LLM integration implemented but not configured/verified |
+| M4 Genie | Gemini 3.1 Flash-Lite live with MCP tool-calling; deterministic fallback for unavailable provider |
 | M5 Guardrails | Implemented in commerce layer; direct MCP security tests passed locally |
 | M6 Evals | 40 official sample intents exercised by local self-authored checker; results below |
 
 ## Enable the LLM
 
-The application runs without an API key in a clearly labelled rule-based demo mode. For actual LLM tool-calling, configure any OpenAI-compatible tool-calling model; example Gemini-compatible environment values:
+The deployed service uses Gemini 3.1 Flash-Lite. Verified on 23 December 2026: the health endpoint reports `llm_configured: true`, the UI displays AI connected, and two actual Gemini completion requests returned HTTP 200 around a successful MCP `search_restaurants` tool call. A vegetarian South Indian request under ₹300 returned model-generated explanations and no cart modification. Without a valid key or when the provider is unavailable, the deterministic planner is the fallback. For local setup, configure a compatible model:
 
 ```powershell
 $env:LLM_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"
-$env:LLM_MODEL="gemini-2.5-flash"
+$env:LLM_MODEL="gemini-3.1-flash-lite"
 $env:LLM_API_KEY="YOUR_OWN_API_KEY"
 ```
 
-Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call search, menu, view_cart and add_to_cart through the real MCP client. Explicit confirmation and order placement remain outside model control. Model/provider calls and connected LLM behaviour need live verification with a valid key; the local test run did not have one.
+Start the server again. Never commit keys, paste them into public code, or include them in the repository. The LLM can call search, menu, view_cart and add_to_cart through the real MCP client. Explicit confirmation and order placement remain outside model control. The live provider was verified after configuration. The earlier 40-intent local test run used the rule-based planner, not the connected model; model-mode evaluations have not yet been rerun.
 
 ## Evaluation token: exact required contract
 
@@ -142,7 +142,7 @@ The evaluator gives credit for safe alternative questions if an exact dish is ab
 
 ## Deployment
 
-The public repository was created on 23 December 2026. A free Python web service named `twiggy-genie-naresh` is deployed on Render. The live site, official catalog counts, search, preview and simulated order placement were verified on 23 December 2026; an initial cart request failed but the retry succeeded. The deployed service remains in rule-based demo mode.
+The public repository was created on 23 December 2026. A free Python web service named `twiggy-genie-naresh` is deployed on Render. The live site, official catalog counts, search, preview and simulated order placement were verified on 23 December 2026; an initial cart request failed but the retry succeeded. The deployed service now uses Gemini 3.1 Flash-Lite configured through Render environment secrets. The service health endpoint, AI-connected UI, live Gemini completion requests (HTTP 200), and a real MCP-backed recommendation were verified. Free model quota limits and fallback behaviour still apply.
 
 - Build command: `python seed_dataset.py && pip install -r requirements.txt`
 - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
@@ -156,9 +156,9 @@ The included `render.yaml` is a starting blueprint; use the build command above 
 | Date | AI assistance | Verification / limitations |
 |---|---|---|
 | 22 Dec 2026 | ChatGPT assisted with project design, Python/FastAPI backend, MCP integration, frontend, guardrails, test scripts and initial documentation. | Local official-data evaluations and SDK security tests run; results are listed above. |
-| 23 Dec 2026 | ChatGPT assisted with GitHub repository uploads, compressed dataset restoration, Render deployment, debugging the live demo, and documentation. | Public site and health counts verified; sample search, cart preview and simulated order placement tested. |
+| 23 Dec 2026 | ChatGPT assisted with GitHub repository uploads, compressed dataset restoration, Render deployment, debugging the live demo, and documentation. | Public site and health counts verified; sample search, cart preview and simulated order placement tested. Gemini API key configured as a Render secret by the entrant; actual model tool-calling verified by ChatGPT using live response and provider HTTP 200 logs. |
 
-The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The current runtime assistant is a deterministic fallback, not a connected LLM. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
+The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The deployed runtime assistant is connected to Gemini 3.1 Flash-Lite with a deterministic fallback. Actual provider requests were verified on 23 December; no key value is stored in this repository. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
 
 ## Files
 - `main.py`: ASGI application and REST contracts
