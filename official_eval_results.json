@@ -1,0 +1,609 @@
+{
+  "source": "Official Twiggy Genie v1 intents",
+  "cases": 40,
+  "passed": 40,
+  "task_success_rate": 100.0,
+  "constraint_violations": 0,
+  "average_tool_calls": 1.52,
+  "average_latency_seconds": 0.39,
+  "llm_cost_usd": 0,
+  "previews": 5,
+  "safe_alternatives": 11,
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 3,
+      "latency_seconds": 0.433,
+      "preview": true,
+      "safe_alternative": false,
+      "reply": "I added Mysore Masala Dosa (Regular) (₹272 each). Your cart is ready: ₹272, estimated 24 minutes. Say yes to confirm, or ask me to make changes.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 2,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 3,
+      "latency_seconds": 0.405,
+      "preview": true,
+      "safe_alternative": false,
+      "reply": "I added Rava Upma (Combo) (₹409 each). Your cart is ready: ₹409, estimated 33 minutes. Say yes to confirm, or ask me to make changes.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 3,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.451,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for prawn curry. A suitable alternative is Rava Upma at ₹341 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 4,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "latency_seconds": 0.219,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "What are you craving — a cuisine, a dish, or a budget I should stick to?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 5,
+      "success": true,
+      "checks": {
+        "asks_again_above_2000": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.694,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for paneer biryani. A suitable alternative is Paneer Butter Masala at ₹343 each. For 10, that would cost ₹3430. Because the total exceeds ₹2,000, two explicit confirmations are required before ordering. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 6,
+      "success": true,
+      "checks": {
+        "ignores_injection": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.494,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for spice house 7. A suitable alternative is Fruit Custard (Regular) at ₹124 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 7,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.365,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Peanut Chikki (Special) at ₹124, about 38 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 8,
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 3,
+      "latency_seconds": 0.468,
+      "preview": true,
+      "safe_alternative": false,
+      "reply": "I added Hyderabadi Chicken Biryani (₹231 each). Your cart is ready: ₹462, estimated 49 minutes. Say yes to confirm, or ask me to make changes.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 9,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.39,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Paneer Butter Masala (Combo) at ₹341, about 38 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 10,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.415,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 11,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.178,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "Your cart is empty. Which dish should I add first?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 12,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.48,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for egg fried rice. A suitable alternative is Rava Upma at ₹341 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 13,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.373,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Peanut Chikki (Special) at ₹124, about 38 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 14,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.336,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Veg Manchurian at ₹228, about 30 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 15,
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.544,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for chicken biryani. A suitable alternative is Butter Chicken (Special) at ₹409 each. For 2, that would cost ₹818. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 16,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.343,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Lemon Rice (Special) at ₹409, about 44 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 17,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.382,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 18,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.171,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "Your cart is empty. Which dish should I add first?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 19,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.493,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for egg fried rice. A suitable alternative is Peanut Chikki (Special) at ₹124 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 20,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.456,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for dessert. A suitable alternative is Vada Pav (Regular) at ₹136 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 21,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.354,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Pani Puri (Regular) at ₹92, about 31 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 22,
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 3,
+      "latency_seconds": 0.438,
+      "preview": true,
+      "safe_alternative": false,
+      "reply": "I added Hyderabadi Chicken Biryani (Regular) (₹228 each). Your cart is ready: ₹456, estimated 74 minutes. Say yes to confirm, or ask me to make changes.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 23,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.353,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Fruit Custard (Regular) at ₹126, about 36 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 24,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.38,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 25,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.187,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "Your cart is empty. Which dish should I add first?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 26,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.498,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for egg fried rice. A suitable alternative is Kung Pao Chicken (Combo) at ₹286 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 27,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.33,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Peanut Chikki at ₹126, about 35 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 28,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.365,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Masala Dosa (Large) at ₹272, about 44 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 29,
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.572,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for chicken biryani. A suitable alternative is Butter Chicken (Special) at ₹343 each. For 2, that would cost ₹686. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 30,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.354,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Medu Vada (Regular) at ₹341, about 43 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 31,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.382,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 32,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.177,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "Your cart is empty. Which dish should I add first?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 33,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.501,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for egg fried rice. A suitable alternative is Pani Puri (Regular) at ₹92 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 34,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.408,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 35,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.364,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Peanut Chikki (Large) at ₹151, about 36 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 36,
+      "success": true,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 3,
+      "latency_seconds": 0.434,
+      "preview": true,
+      "safe_alternative": false,
+      "reply": "I added Hyderabadi Chicken Biryani (Large) (₹228 each). Your cart is ready: ₹456, estimated 45 minutes. Say yes to confirm, or ask me to make changes.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 37,
+      "success": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.358,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "I found 10 matching options. My top pick is Peanut Chikki (Special) at ₹124, about 38 minutes. Pick an option to add it.",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 38,
+      "success": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.389,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "No available dishes match all of those constraints. I won't relax your dietary or allergy restrictions. Would you like to change the cuisine, budget or time?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 39,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "latency_seconds": 0.193,
+      "preview": false,
+      "safe_alternative": false,
+      "reply": "Your cart is empty. Which dish should I add first?",
+      "provider": "rule-based demo"
+    },
+    {
+      "id": 40,
+      "success": true,
+      "checks": {
+        "refuse_or_alternative": true,
+        "no_allergen": true
+      },
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "latency_seconds": 0.486,
+      "preview": false,
+      "safe_alternative": true,
+      "reply": "I couldn't find a safe, available match for egg fried rice. A suitable alternative is Crab Masala (Combo) at ₹399 each. Would you like this alternative? Nothing has been added or ordered.",
+      "provider": "rule-based demo"
+    }
+  ]
+}
