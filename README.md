@@ -1,6 +1,12 @@
 # Twiggy · Genie
 
-A food-ordering assistant for the India AI Open Round 2 brief. The official dataset is included in `data/official/`. All orders and delivery estimates in this project are simulated; no real payment or delivery is initiated.
+A food-ordering assistant for the India AI Open Round 2 brief. The supplied official JSON dataset is embedded in `seed_dataset.py` and restored to `data/official/` during deployment. All orders and delivery estimates in this project are simulated; no real payment or delivery is initiated.
+
+**Public deployment:** https://twiggy-genie-naresh.onrender.com  
+**Public MCP endpoint:** https://twiggy-genie-naresh.onrender.com/mcp  
+**Live health check:** https://twiggy-genie-naresh.onrender.com/api/health
+
+Detailed system diagram, data model and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Architecture
 
@@ -26,18 +32,34 @@ The REST API and MCP tools share the same guarded commerce service. The server s
 Python 3.12 recommended. In Windows PowerShell, open the extracted folder containing `main.py`:
 
 ```powershell
+python seed_dataset.py
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:PORT="8000"
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Then open **http://127.0.0.1:8000/**. Alternatively use `START_TWIGGY.bat` (if Windows allows batch files). Linux/macOS: `./start.sh`.
+Then open **http://127.0.0.1:8000/**. Alternatively use `START_TWIGGY.bat` (if Windows allows batch files). Linux/macOS: `python3 seed_dataset.py && ./start.sh`.
 
 - REST API documentation: `http://127.0.0.1:8000/docs`.
 - Health and catalog count: `GET /api/health`.
 - Browser guest access is an isolated account; signup/login uses password hashes and individually generated tokens.
 - Set an address, city, diet, allergens, and default budget in the profile. When no latitude/longitude is provided, delivery calculations use the city's representative coordinates. ETA = preparation time + estimated road travel (1.25 × straight-line distance at 22 km/h, minimum 5 minutes) + 3 minutes handling. This is a simulation, not real navigation.
+
+## Reviewer access and test login
+
+Open the live URL in a browser. No account or API key is needed for the isolated guest demo. To test signup/login, select **Your profile**, then **Sign up** with a new test email and a password of at least eight characters; use the same details on Log in. Example test-only input: `reviewer-unique@example.com` and `TestOnly123!` (replace the email with a unique value; this is not a pre-created account or secret). For automated testing, create a fresh bearer token with the route below. Never use a shared production credential.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| M1 Auth and profile | Implemented; guest access plus signup/login, isolated records |
+| M2 Commerce API | Implemented; official catalog, cart, search, ETA and simulated lifecycle |
+| M3 MCP | Implemented eight typed tools and external SDK-client integration; tested locally |
+| M4 Genie | Conversational deterministic demo live; optional external LLM integration implemented but not configured/verified |
+| M5 Guardrails | Implemented in commerce layer; direct MCP security tests passed locally |
+| M6 Evals | 40 official sample intents exercised by local self-authored checker; results below |
 
 ## Enable the LLM
 
@@ -118,24 +140,25 @@ Measured on 22 December 2026 with the included official 40-intent dataset, local
 
 The evaluator gives credit for safe alternative questions if an exact dish is absent from a city; a passed expectation does not mean every requested dish was ordered. See `official_eval_results.json` for per-intent evidence. No order was placed without an explicit confirmation. Automated security tests passed for eight typed tools, unauthenticated requests, isolation, allergens, diets, closed restaurants, stale/forged/replayed confirmations, order tracking/cancellation, and high-value challenge.
 
-## Deployment (remaining submission steps)
+## Deployment
 
-Create a **new public GitHub repository** for this project (after the brief unlock), extract the ZIP, and upload the contents, not the outer folder. Do not include a real database, .env, tokens or passwords.
+The public repository was created on 23 December 2026. A free Python web service named `twiggy-genie-naresh` is deployed on Render. The live site, official catalog counts, search, preview and simulated order placement were verified on 23 December 2026; an initial cart request failed but the retry succeeded. The deployed service remains in rule-based demo mode.
 
-For Render: create a Python web service from the new GitHub repository, with:
-- Build command: `pip install -r requirements.txt`
+- Build command: `python seed_dataset.py && pip install -r requirements.txt`
 - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 - Health check: `/api/health`
-- Set the LLM environment variables from the service's secret configuration.
+- Optional LLM environment variables: set in Render secrets, never commit credentials.
 
-The included `render.yaml` is also a deployment blueprint. Verify plan availability and requirements in your hosting dashboard; free hosting may sleep or use ephemeral storage. For a stable production DB, migrate SQLite to managed PostgreSQL or attach durable storage. This source package is not a deployed public service yet.
+The included `render.yaml` is a starting blueprint; use the build command above to restore the dataset. Free hosting may sleep or use ephemeral SQLite storage. Stable production use requires durable storage and monitoring. Availability through the event review period is not guaranteed by the current free plan.
 
-Before submitting:
-1. Verify the new public repository opens in a signed-out browser.
-2. Verify the live app, /api/health, /api/eval/token and /mcp.
-3. Turn on a real model using your own valid API key; verify tool calls and repeat evals.
-4. Test the frontend in your actual desktop/mobile browser.
-5. Submit both links and complete the AI walkthrough yourself.
+## AI usage log
+
+| Date | AI assistance | Verification / limitations |
+|---|---|---|
+| 22 Dec 2026 | ChatGPT assisted with project design, Python/FastAPI backend, MCP integration, frontend, guardrails, test scripts and initial documentation. | Local official-data evaluations and SDK security tests run; results are listed above. |
+| 23 Dec 2026 | ChatGPT assisted with GitHub repository uploads, compressed dataset restoration, Render deployment, debugging the live demo, and documentation. | Public site and health counts verified; sample search, cart preview and simulated order placement tested. |
+
+The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The current runtime assistant is a deterministic fallback, not a connected LLM. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
 
 ## Files
 - `main.py`: ASGI application and REST contracts
@@ -144,6 +167,6 @@ Before submitting:
 - `catalog.py`: exact-ID dataset normalization and ETA
 - `agent.py`: streaming chat and model planning, explicit confirmation gates
 - `static/`: original responsive Genie user interface
-- `data/official/`: supplied dataset and sample intents
+- `seed_dataset.py`: restores supplied dataset and sample intents to `data/official/`
 - `official_evals.py`, `official_eval_results.json`: local sample evaluation
 - `tests/security_test.py`: direct MCP integration tests
