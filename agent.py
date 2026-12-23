@@ -12,7 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 import commerce as c
 from catalog import allergens
 
-YES=re.compile(r"^\s*(yes|yes please|confirm|confirm order|place order|go ahead|proceed|sure|ok|okay|అవును|చేయి)[.!\s]*$",re.I)
+YES=re.compile(r"^\s*(yes|yes please|confirm|confirm order|yes confirm|అవును)[.!\s]*$",re.I)
 NO=re.compile(r"^\s*(no|not now|don't order|do not order|cancel checkout|stop)[.!\s]*$",re.I)
 NUMS={"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10}
 ALLERGENS={"peanut":"peanuts","peanuts":"peanuts","groundnut":"peanuts","tree nut":"tree nuts","nuts":"tree nuts","milk":"milk","dairy":"milk","lactose":"milk","wheat":"wheat","gluten":"wheat","soy":"soy","egg":"egg","eggs":"egg","sesame":"sesame","shellfish":"shellfish","fish":"fish"}
@@ -62,6 +62,13 @@ def result_text(data):
 async def chat_stream(uid,token,message,url)->AsyncIterator[str]:
     # Avoid concurrent turns for one user in the browser; DB confirmation still independently enforces atomicity.
     state=c.get_state(uid);s=message.strip().lower()
+    if s in {"reset chat","new conversation"}:
+        with c.db(True) as conn:
+            c.changed(conn,uid)
+            conn.execute("DELETE FROM chat_state WHERE user_id=?", (uid,))
+        yield events("delta",text="New conversation started. Your cart and profile are unchanged.")
+        yield events("done",tool_calls=0,provider="conversation reset")
+        return
     # A request to recommend/show food must never be mistaken for permission to
     # change a cart, even if the user explicitly says "do not add/order".
     read_only=bool(re.search(r"\b(?:do not|don['’]t|dont|never|without|no need to)\s+(?:add(?:ing)?|order(?:ing)?|buy(?:ing)?|place|remove|clear|cancel|swap|replace)\b|\b(?:only|just)\s+(?:suggest|recommend|show|browse|list)\b",s))
@@ -95,13 +102,21 @@ async def chat_stream(uid,token,message,url)->AsyncIterator[str]:
                         p=await call("preview_order")
                         state.update({"confirmation_id":p["confirmation_id"],"high_value":p["requires_extra_confirmation"],"high_value_ack":False})
                         return "Your cart is ready: ₹"+result_text(p)+f", estimated {p['delivery_eta']} minutes. "+("This order exceeds ₹2,000; two confirmations are required. " if p["requires_extra_confirmation"] else "")+"Say yes to confirm, or ask me to make changes."
+                    if state.get("confirmation_id") and s.strip(" .!") in {"ok","okay","sure","go ahead","place order","proceed"}:
+                        answer="Please say yes to confirm this preview, or no to leave it in your cart."
+                        await queue.put(events("confirmation_needed"))
+                        return
                     if YES.fullmatch(s):
                         if not state.get("confirmation_id"):
                             answer="There is no active order preview. Tell me what you would like to order first."
                         elif state.get("high_value") and not state.get("high_value_ack"):
                             try:
                                 await call("place_order",{"confirmation_id":state["confirmation_id"],"confirm_high_value":False})
-                            except c.CommerceError:
+                            except c.CommerceError as exc:
+                                if "explicit second confirmation required" not in str(exc).lower():
+                                    state["confirmation_id"]=None
+                                    answer="This preview is no longer valid. Review your cart again."
+                                    return
                                 state["high_value_ack"]=True;answer="The total exceeds ₹2,000. Please confirm a second time by saying yes."
                         else:
                             p=await call("place_order",{"confirmation_id":state["confirmation_id"],"confirm_high_value":bool(state.get("high_value_ack"))})
@@ -109,6 +124,8 @@ async def chat_stream(uid,token,message,url)->AsyncIterator[str]:
                             answer=f"Order {p['order_id']} placed! Total ₹{p['total']:.0f}. Track or cancel it here."
                         return
                     if NO.fullmatch(s):
+                        with c.db(True) as conn:
+                            c.changed(conn,uid)
                         state["confirmation_id"]=None;answer="No order was placed. Your cart is still available.";return
                     # Any new instruction invalidates chat confirmation; preview tool generates a fresh ID.
                     state["confirmation_id"]=None
@@ -174,7 +191,7 @@ async def chat_stream(uid,token,message,url)->AsyncIterator[str]:
                     if os.getenv("LLM_API_KEY") and not explicit_order:
                         provider="configured LLM"
                         try:
-                            result=await llm_plan(session,call,message,state,f,c.profile(uid))
+                            result=await asyncio.wait_for(llm_plan(session,call,message,state,f,c.profile(uid)), timeout=12)
                             if result:
                                 answer=result
                                 return

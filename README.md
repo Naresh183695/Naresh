@@ -182,6 +182,10 @@ The included `render.yaml` matches the dataset restoration build and current def
 
 The entrant directed the project and uploaded files; substantial implementation and documentation were AI-assisted. The deployed runtime assistant is connected to Gemini 3.1 Flash-Lite for read-only food discovery; guarded deterministic transactions require explicit user intent and preview confirmation. Actual provider requests were verified on 23 December; no key value is stored in this repository. No actual external LLM charges were incurred during the reported local evaluations. The entrant should review the code, explain the implementation, and verify event eligibility and declarations before submission.
 
+## Checkout improvements
+
+See [checkout notes](CHECKOUT_UPDATE.md) and [local test results](tests/checkout_local_results.json). ChatGPT assisted with the checkout changes and tests. Run `python tests/checkout_review.py` against a local server. The new UI labels a configured model as **AI configured**. Earlier live measurements refer to the previous deployment.
+
 ## Files
 - `main.py`: ASGI application and REST contracts
 - `mcp_tools.py`: official SDK server and eight typed tools
