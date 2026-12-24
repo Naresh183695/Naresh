@@ -38,3 +38,21 @@ assert "placed!" in chat("yes")[0]
 chat("yes")
 assert len(h.get("/api/orders").json())==1
 print("PASS ambiguous acknowledgement, changed cart, high-value challenge and replay")
+
+# A swap into an existing line must not discard servings already in the cart.
+h.post("/api/cart",json={"action":"clear"}).raise_for_status()
+other=next(x for x in h.post("/api/restaurants/search",json={}).json()["dishes"] if x["id"]!=d["id"])
+quantity(2)
+h.post("/api/cart",json={"dish_id":other["id"],"quantity":3}).raise_for_status()
+swap={"action":"replace","dish_id":other["id"],"replace_dish_id":d["id"],"quantity":2}
+def counts():
+    return {i["id"]:i["quantity"] for i in h.get("/api/cart").raise_for_status().json()["items"]}
+before=counts()
+previous=preview()
+for extra in ({"max_total":1},{"quantity":98}):
+    assert h.post("/api/cart",json={**swap,**extra}).status_code==400
+    assert counts()==before
+h.post("/api/cart",json=swap).raise_for_status()
+assert counts()=={other["id"]:5}
+assert h.post("/api/orders",json={"confirmation_id":previous}).status_code==400
+print("PASS swap merges servings, rolls back on limits and invalidates old preview")

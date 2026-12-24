@@ -173,7 +173,8 @@ def add_to_cart(uid,dish_id,quantity=1,action="add",replace_dish_id=None,max_tot
                 if not old:fail("Item to replace is not in your cart.")
                 c.execute("DELETE FROM cart WHERE user_id=? AND dish_id=?",(uid,replace_dish_id))
             old=c.execute("SELECT quantity FROM cart WHERE user_id=? AND dish_id=?",(uid,dish_id)).fetchone()
-            n=quantity+(old[0] if old and action=="add" else 0)
+            # Replacing A with B adds servings to any B already in the cart.
+            n=quantity+(old[0] if old and action in {"add","replace"} else 0)
             if n>100:fail("Quantity limit is 100.")
             c.execute("INSERT INTO cart VALUES(?,?,?) ON CONFLICT(user_id,dish_id) DO UPDATE SET quantity=excluded.quantity",(uid,dish_id,n))
         snap=cart_snapshot(uid,c)
