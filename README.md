@@ -186,6 +186,14 @@ The entrant directed the project and uploaded files; substantial implementation 
 
 See [checkout notes](CHECKOUT_UPDATE.md) and [local test results](tests/checkout_local_results.json). ChatGPT assisted with the checkout changes and tests. Run `python tests/checkout_review.py` against a local server. The new UI labels a configured model as **AI configured**. Earlier live measurements refer to the previous deployment.
 
+## Order tracking UI update
+
+The browser order-history dialog now renders the simulator's five lifecycle stages (PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED), highlights completed/current stages, and shows cancellation separately. While the order dialog remains open, it refreshes the user's own order list every five seconds; the timer is stopped when the dialog closes. This is a visualisation of the existing simulated backend status, not a courier GPS feed or a real delivery ETA. Mobile styles keep the timeline compact and respect reduced-motion preferences.
+
+AI assistance: ChatGPT assisted with the frontend timeline, modal-scoped refresh logic, styling, and this documentation. The existing MCP tool contract and server-side commerce/confirmation checks were not changed by this UI work.
+
+Verification note for this update: GitHub source updates were accepted and Render auto-deploy is enabled for main. A local checkout/security test run and a post-change live browser interaction were not available in this session; do not interpret the earlier evaluation figures above as tests of this UI revision. Verify the currently deployed commit and exercise order history on desktop and mobile before reviewer submission.
+
 ## Files
 - `main.py`: ASGI application and REST contracts
 - `mcp_tools.py`: official SDK server and eight typed tools
