@@ -37,7 +37,74 @@ function previewCard(c,target){
  target.append(card);
 }
 function resultCards(items,container){if(!items.length)return;const g=el('div','food-grid');items.slice(0,6).forEach(d=>{const card=el('div','food-card');card.append(el('div','food-icon',foodIcon(d)),el('h3','',d.name),el('small','',d.restaurant_name),el('div','meta',(d.diet==='nonveg'?'Non-veg':d.diet==='jain'?'Jain':d.diet==='eggetarian'?'Egg':'Veg')+' · '+d.delivery_eta+' min · ★ '+d.restaurant_rating),el('strong','',rupee(d.price)));card.append(el('small','',d.spice_level+' spice · '+(d.allergens?.length?'Contains '+d.allergens.join(', '):'No allergens listed')));const b=el('button','','Add to cart');b.onclick=()=>send('add dish '+d.id,'Add '+d.name);card.append(b);g.append(card)});container.append(g)}
-function orderCard(o,target){const card=el('div','order-card');card.append(el('strong','',o.order_id+' · '+o.status.replaceAll('_',' ')),el('p','',rupee(o.total)+' · '+o.items.reduce((a,b)=>a+b.quantity,0)+' item(s)'));const track=el('button','','Track order');track.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Track order '+o.order_id)};card.append(track);if(!['DELIVERED','CANCELLED','OUT_FOR_DELIVERY'].includes(o.status)){const cancel=el('button','','Cancel order');cancel.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Cancel order '+o.order_id)};card.append(cancel)}target.append(card)}
+const ORDER_STEPS=[
+ {status:'PLACED',label:'Order placed',detail:'Your order has been received.'},
+ {status:'ACCEPTED',label:'Restaurant accepted',detail:'The restaurant has accepted your order.'},
+ {status:'PREPARING',label:'Preparing',detail:'Your food is being prepared.'},
+ {status:'OUT_FOR_DELIVERY',label:'Out for delivery',detail:'Your order is on its way.'},
+ {status:'DELIVERED',label:'Delivered',detail:'Your order has been delivered.'}
+];
+function renderTracking(order,target){
+ target.querySelector('.tracking-panel')?.remove();
+ const panel=el('section','tracking-panel');
+ panel.append(el('div','tracking-heading','Order progress'));
+ if(order.status==='CANCELLED'){
+  panel.append(el('p','tracking-cancelled','This order was cancelled.'));
+ }else{
+  const current=ORDER_STEPS.findIndex(step=>step.status===order.status);
+  const list=el('ol','tracking-steps');
+  ORDER_STEPS.forEach((step,index)=>{
+   const state=index<current?'complete':index===current?'current':'';
+   const item=el('li','tracking-step '+state);
+   item.append(el('span','step-dot'));
+   const copy=el('div','step-copy');
+   copy.append(el('strong','',step.label));
+   if(index===current)copy.append(el('small','',step.detail));
+   item.append(copy);list.append(item);
+  });
+  panel.append(list);
+ }
+ panel.append(el('p','tracking-note','Demo only: order stages are simulated; no restaurant or courier is contacted.'));
+ const refresh=el('button','track-refresh','Refresh status');
+ refresh.onclick=()=>loadOrderTracking(order.order_id,target);
+ panel.append(refresh);target.append(panel);
+}
+async function loadOrderTracking(orderId,target){
+ const existing=target.querySelector('.tracking-panel');
+ const loading=el('section','tracking-panel tracking-loading','Loading latest order status…');
+ if(existing)existing.replaceWith(loading);else target.append(loading);
+ try{
+  const order=await api('/api/orders/'+encodeURIComponent(orderId));
+  renderTracking(order,target);
+ }catch(e){
+  const panel=target.querySelector('.tracking-panel');
+  if(panel){
+   panel.replaceChildren(el('p','tracking-error',e.message));
+   const retry=el('button','track-refresh','Try again');
+   retry.onclick=()=>loadOrderTracking(orderId,target);panel.append(retry);
+  }
+ }
+}
+function orderCard(o,target){
+ const card=el('div','order-card');
+ const statusLabel=o.status.replaceAll('_',' ');
+ card.append(el('strong','',o.order_id+' · '+statusLabel),el('p','',rupee(o.total)+' · '+o.items.reduce((a,b)=>a+b.quantity,0)+' item(s)'+(o.delivery_eta?' · est. '+o.delivery_eta+' min':'')));
+ const track=el('button','','Track order');
+ track.setAttribute('aria-expanded','false');
+ track.onclick=()=>{
+  const panel=card.querySelector('.tracking-panel');
+  if(panel){panel.remove();track.textContent='Track order';track.setAttribute('aria-expanded','false');return}
+  track.textContent='Hide tracking';track.setAttribute('aria-expanded','true');
+  loadOrderTracking(o.order_id,card);
+ };
+ card.append(track);
+ if(!['DELIVERED','CANCELLED','OUT_FOR_DELIVERY'].includes(o.status)){
+  const cancel=el('button','','Cancel order');
+  cancel.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Cancel order '+o.order_id)};
+  card.append(cancel);
+ }
+ target.append(card);
+}
 async function send(message,display=message){
  if(busy||!message.trim()||!token)return;busy=true;$('#send').disabled=true;$('#message').value='';quickActions([]);userText(display);renderCart(cart);const a=assistantRow();let reply='',pending=false;
  try {const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message})});if(!r.ok)throw Error('Chat request failed');const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='';const tools=new Map();
