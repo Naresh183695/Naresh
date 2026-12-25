@@ -37,7 +37,17 @@ function previewCard(c,target){
  target.append(card);
 }
 function resultCards(items,container){if(!items.length)return;const g=el('div','food-grid');items.slice(0,6).forEach(d=>{const card=el('div','food-card');card.append(el('div','food-icon',foodIcon(d)),el('h3','',d.name),el('small','',d.restaurant_name),el('div','meta',(d.diet==='nonveg'?'Non-veg':d.diet==='jain'?'Jain':d.diet==='eggetarian'?'Egg':'Veg')+' · '+d.delivery_eta+' min · ★ '+d.restaurant_rating),el('strong','',rupee(d.price)));card.append(el('small','',d.spice_level+' spice · '+(d.allergens?.length?'Contains '+d.allergens.join(', '):'No allergens listed')));const b=el('button','','Add to cart');b.onclick=()=>send('add dish '+d.id,'Add '+d.name);card.append(b);g.append(card)});container.append(g)}
-function orderCard(o,target){const card=el('div','order-card');card.append(el('strong','',o.order_id+' · '+o.status.replaceAll('_',' ')),el('p','',rupee(o.total)+' · '+o.items.reduce((a,b)=>a+b.quantity,0)+' item(s)'));const track=el('button','','Track order');track.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Track order '+o.order_id)};card.append(track);if(!['DELIVERED','CANCELLED','OUT_FOR_DELIVERY'].includes(o.status)){const cancel=el('button','','Cancel order');cancel.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Cancel order '+o.order_id)};card.append(cancel)}target.append(card)}
+function orderCard(o,target){
+ const card=el('div','order-card'),stages=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
+ card.append(el('strong','',o.order_id+' · '+o.status.replaceAll('_',' ')),el('p','',rupee(o.total)+' · '+o.items.reduce((a,b)=>a+b.quantity,0)+' item(s)'));
+ const progress=el('ol','order-progress');progress.setAttribute('aria-label','Simulated order progress');
+ if(o.status==='CANCELLED')progress.append(el('li','order-step cancelled','Cancelled'));
+ else {const current=stages.indexOf(o.status);stages.forEach((stage,index)=>progress.append(el('li','order-step'+(index<current?' done':index===current?' current':''),stage.replaceAll('_',' '))))}
+ card.append(progress);
+ const track=el('button','','Track order');track.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Track order '+o.order_id)};card.append(track);
+ if(!['DELIVERED','CANCELLED','OUT_FOR_DELIVERY'].includes(o.status)){const cancel=el('button','','Cancel order');cancel.onclick=()=>{if($('#ordersDialog').open)$('#ordersDialog').close();send('Cancel order '+o.order_id)};card.append(cancel)}
+ target.append(card)
+}
 async function send(message,display=message){
  if(busy||!message.trim()||!token)return;busy=true;$('#send').disabled=true;$('#message').value='';quickActions([]);userText(display);renderCart(cart);const a=assistantRow();let reply='',pending=false;
  try {const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message})});if(!r.ok)throw Error('Chat request failed');const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='';const tools=new Map();
@@ -62,5 +72,10 @@ function authTab(mode){authMode=mode;document.querySelectorAll('[data-auth]').fo
 document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authTab(b.dataset.auth));
 $('#profileForm').onsubmit=async e=>{e.preventDefault();try{const p={name:$('#name').value||'Guest',address:$('#address').value,city:$('#city').value,budget:Number($('#budget').value),diet:$('#diet').value,allergens:$('#allergens').value.split(',').map(s=>s.trim()).filter(Boolean)};if(authMode==='guest'){applyProfile(await api('/api/profile',{method:'PATCH',body:p}))}else{const credentials={email:$('#email').value,password:$('#password').value};const r=await api('/api/auth/'+authMode,{method:'POST',body:authMode==='signup'?{...credentials,profile:p}:credentials,auth:false});setToken(r.token);applyProfile(r.profile);$('#conversation').replaceChildren();$('#password').value=''}quickActions([]);renderCart(await api('/api/cart'));$('#profileDialog').close();toast('Profile saved')}catch(err){$('#profileError').textContent=err.message}}
 $('#logout').onclick=async()=>{setToken('');localStorage.removeItem('twiggy-token');$('#profileDialog').close();await init();resetChat();toast('Switched to a new guest account')};
-$('#ordersBtn').onclick=async()=>{try{const orders=await api('/api/orders');const list=$('#ordersList');list.replaceChildren();if(!orders.length)list.append(el('p','','No orders yet.'));orders.forEach(o=>orderCard(o,list));$('#ordersDialog').showModal()}catch(e){toast(e.message)}};$('#closeOrders').onclick=()=>$('#ordersDialog').close();
+async function loadOrders(){const orders=await api('/api/orders'),list=$('#ordersList');list.replaceChildren();if(!orders.length)list.append(el('p','','No orders yet.'));orders.forEach(o=>orderCard(o,list))}
+let orderRefreshTimer=null,ordersRefreshing=false;
+async function refreshOrders(){if(!$('#ordersDialog').open||ordersRefreshing)return;ordersRefreshing=true;try{await loadOrders()}catch{}finally{ordersRefreshing=false}}
+$('#ordersBtn').onclick=async()=>{try{await loadOrders();$('#ordersDialog').showModal();if(orderRefreshTimer)clearInterval(orderRefreshTimer);orderRefreshTimer=setInterval(refreshOrders,5000)}catch(e){toast(e.message)}};
+$('#ordersDialog').addEventListener('close',()=>{if(orderRefreshTimer){clearInterval(orderRefreshTimer);orderRefreshTimer=null}});
+$('#closeOrders').onclick=()=>$('#ordersDialog').close();
 init();
