@@ -7,8 +7,27 @@
 <aside class="sidebar"><div class="side-inner"><button id="newChat" class="new-chat">＋ New conversation</button><p class="eyebrow">DISCOVER</p><button class="nav active" data-prompt="">✦ &nbsp; Genie assistant</button><button class="nav" data-prompt="Show available South Indian dishes">◉ &nbsp; Browse menus</button><button class="nav" id="ordersBtn">▤ &nbsp; My orders</button><p class="eyebrow">YOUR PREFERENCES</p><div class="preference" id="prefs">Set your preferences to get personalized recommendations.</div><button class="text-btn" id="editPrefs">Edit preferences ↗</button></div><div class="side-footer"><span class="mini-logo">✦</span><div><strong>Made for your appetite.</strong><p>Real tools, safe ordering.</p></div></div></aside>
 <main class="main"><div class="chat-head"><div><div class="assistant-label"><i></i> GENIE ASSISTANT</div><h1>What are you craving?</h1></div><button class="subtle" id="clearChat">Reset chat</button></div>
 <section id="conversation" class="conversation" aria-live="polite">
-<div class="welcome" id="welcome"><div class="hero"><div><div class="hero-label">YOUR AI FOOD COMPANION</div><h2>Good food.<br>Less thinking.</h2><p>Tell Genie what you like. Find dishes that match your budget, preferences and delivery time.</p></div><div class="hero-art" aria-hidden="true"><div class="plate"><span>🍛</span><i></i></div><span class="floating f1">✦</span><span class="floating f2">✧</span></div></div>
-<p class="eyebrow suggestions-title">TRY ASKING</p><div class="suggestions"><button data-prompt="Order something spicy under ₹300, vegetarian, no peanuts, within 30 minutes"><span class="suggest-icon">🌶️</span><div><strong>Something spicy</strong><small>Under ₹300 · Veg · 30 min</small></div><span>↗</span></button><button data-prompt="Find a Jain meal under ₹300"><span class="suggest-icon">🥗</span><div><strong>Jain-friendly meal</strong><small>Find safe options</small></div><span>↗</span></button><button data-prompt="Show me quick meals under ₹200"><span class="suggest-icon">⚡</span><div><strong>Quick bites</strong><small>Ready in 30 minutes</small></div><span>↗</span></button><button data-prompt="Suggest a low spice vegetarian meal"><span class="suggest-icon">🍲</span><div><strong>Comfort food</strong><small>Mild vegetarian dishes</small></div><span>↗</span></button></div>
+<div class="welcome" id="welcome">
+<section class="discovery-hero">
+ <div class="discovery-copy"><span class="hero-label">TWIGGY GENIE · FOOD, MADE PERSONAL</span><h2>Cravings?<br><em>Sorted.</em></h2><p>Discover great food around you. Find your next favourite meal in a few taps.</p></div>
+ <div class="discovery-visual" aria-hidden="true"><div class="food-orbit orbit-one">🍕</div><div class="food-orbit orbit-two">🍜</div><div class="food-orbit orbit-three">🥘</div><div class="food-center">🍛</div></div>
+ <div class="hero-stamp">GOOD FOOD<br><b>GOOD MOOD</b></div>
+</section>
+<form id="discoverySearch" class="discovery-search"><span>⌕</span><input id="discoveryQuery" placeholder="Search dishes, restaurants or cuisines" autocomplete="off"><button type="submit">Search</button></form>
+<div class="category-strip" id="categoryStrip">
+ <button class="category-chip active" data-category=""> <span>✨</span> For you</button>
+ <button class="category-chip" data-category="biryani"><span>🍚</span> Biryani</button>
+ <button class="category-chip" data-category="pizza"><span>🍕</span> Pizza</button>
+ <button class="category-chip" data-category="burger"><span>🍔</span> Burgers</button>
+ <button class="category-chip" data-category="dosa"><span>🥞</span> South Indian</button>
+ <button class="category-chip" data-category="dessert"><span>🍰</span> Desserts</button>
+ <button class="category-chip" data-category="noodles"><span>🍜</span> Noodles</button>
+</div>
+<section class="offer-banner"><div><span>THE GOOD FOOD CLUB</span><h3>Your cravings.<br>Our kind of magic.</h3><p>Personalised picks powered by Twiggy Genie.</p></div><div class="offer-art">🥡<i>✦</i></div></section>
+<div class="section-heading"><div><span class="eyebrow">MADE FOR YOUR MOOD</span><h2>Popular near you</h2></div><span class="live-note"><i></i> Curated picks</span></div>
+<div id="discoveryStatus" class="discovery-status">Finding delicious picks for you…</div>
+<div id="discoveryGrid" class="restaurant-grid"></div>
+<div class="section-heading menu-heading"><div><span class="eyebrow">A LITTLE HELP FROM AI</span><h2>Not sure what to eat?</h2><p>Tell Genie your budget, diet or mood. It’ll find a match.</p></div><button type="button" id="openGenie" class="genie-link">Ask Genie ↗</button></div>
 </div></section>
 <div class="composer-area"><div id="quickActions" class="quick-actions"></div><form id="chatForm"><span class="spark">✦</span><textarea id="message" rows="1" placeholder="Describe your food craving…" required autofocus></textarea><button type="submit" id="send" aria-label="Send message">↑</button></form><p>Genie previews every order before you confirm. Catalog and delivery are simulated.</p></div></main>
 <aside id="cartPanel" class="cart-panel"><div class="cart-title"><div><p class="eyebrow">YOUR ORDER</p><h2>Live cart <span id="count">0</span></h2></div><button class="close-cart" id="closeCart">×</button></div><div id="cartItems" class="cart-items"><div class="empty"><span>🛍️</span><h3>Your cart is empty</h3><p>Ask Genie to find something delicious or add a dish to get started.</p></div></div><div id="cartTotal" class="cart-total"><div class="line"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><div class="line"><span>Delivery fee</span><strong>₹0</strong></div><div class="line total"><span>Total</span><strong id="total">₹0</strong></div><button id="previewBtn" disabled>Review order <span>→</span></button><div class="secure">◈ &nbsp; No order without your confirmation</div></div></aside>
