@@ -12,6 +12,42 @@ function guestProfile(){return {name:'Guest',address:'',city:'Hyderabad',diet:'n
 async function init(){
  try {health=await api('/api/health',{auth:false});$('#mode').textContent=health.llm_configured?'AI configured':'Demo assistant';if(token){try{applyProfile(await api('/api/profile'))}catch{setToken('')}}if(!token){const r=await api('/api/eval/token',{method:'POST',body:guestProfile(),auth:false});setToken(r.token);applyProfile(r.profile)}renderCart(await api('/api/cart'))}catch(e){toast('Unable to connect: '+e.message)}
 }
+
+let discoveryBusy=false;
+async function loadDiscovery(query=''){
+ const status=$('#discoveryStatus'),grid=$('#discoveryGrid');
+ if(!status||!grid||discoveryBusy)return;
+ discoveryBusy=true;status.textContent='Finding delicious picks for you…';grid.replaceChildren();
+ try{
+  const result=await api('/api/restaurants/search',{method:'POST',body:{query,limit:24}});
+  const groups=result.restaurants||[];
+  if(!groups.length){status.textContent='No matching dishes right now. Try another search or ask Genie.';return}
+  status.textContent=(query?'Matches for “'+query+'”':'Handpicked from your delivery city')+' · '+groups.length+' restaurants';
+  groups.slice(0,12).forEach((r,index)=>{
+   const card=el('article','restaurant-tile');
+   const art=el('div','restaurant-art art-'+(index%6));
+   art.append(el('span','art-emoji',restaurantEmoji(r.cuisine)),el('span','art-tag',index===0?'POPULAR PICK':r.is_open?'READY TO EXPLORE':'CHECK AVAILABILITY'));
+   const body=el('div','restaurant-body');
+   const title=el('div','restaurant-title');title.append(el('h3','',r.name),el('span','rating-pill','★ '+Number(r.rating||0).toFixed(1)));
+   body.append(title,el('p','restaurant-cuisine',r.cuisine+' · '+r.city),el('div','restaurant-meta',('⏱ '+r.delivery_eta+' min')+'  ·  '+r.matching_dishes.length+' matching dishes'));
+   const sample=r.matching_dishes.slice(0,2).map(d=>d.name).join(' · ');
+   body.append(el('p','restaurant-sample',sample));
+   const action=el('button','restaurant-action','Explore menu →');
+   action.type='button';action.onclick=()=>send('Show menu for restaurant '+r.name);
+   body.append(action);card.append(art,body);grid.append(card);
+  });
+ }catch(e){status.textContent='Could not load restaurants: '+e.message}
+ finally{discoveryBusy=false}
+}
+function restaurantEmoji(cuisine=''){
+ const s=String(cuisine).toLowerCase();
+ if(s.includes('south')||s.includes('indian'))return '🍛';
+ if(s.includes('pizza')||s.includes('italian'))return '🍕';
+ if(s.includes('chinese')||s.includes('asian'))return '🍜';
+ if(s.includes('burger')||s.includes('american'))return '🍔';
+ if(s.includes('dessert')||s.includes('sweet'))return '🍰';
+ return '🥘';
+}
 function foodIcon(d){const n=d.name.toLowerCase();if(n.includes('biryani')||n.includes('rice'))return '🍛';if(n.includes('noodle')||n.includes('pasta'))return '🍜';if(n.includes('pizza'))return '🍕';if(n.includes('burger'))return '🍔';if(n.includes('salad'))return '🥗';if(n.includes('dosa'))return '🫓';return '🍲'}
 function renderCart(c){cart=c;const items=$('#cartItems');items.replaceChildren();const count=c.items.reduce((a,b)=>a+b.quantity,0);$('#count').textContent=count;$('#mobileCount').textContent=count;$('#subtotal').textContent=rupee(c.subtotal??c.total);$('#total').textContent=rupee(c.total);$('#previewBtn').disabled=!count||busy||!!c.issues?.length;if(!count){const e=el('div','empty');e.append(el('span','','🛍️'),el('h3','','Your cart is empty'),el('p','','Ask Genie to find something delicious or add a dish to get started.'));items.append(e);return}
  if(c.issues?.length)items.append(el('div','issues',c.issues.join(' ')));
@@ -71,11 +107,19 @@ $('#profileBtn').onclick=showProfile;$('#editPrefs').onclick=showProfile;$('#clo
 function authTab(mode){authMode=mode;document.querySelectorAll('[data-auth]').forEach(b=>b.classList.toggle('active',b.dataset.auth===mode));$('#credentials').hidden=mode==='guest';$('#preferences').hidden=mode==='login';$('#email').required=mode!=='guest';$('#password').required=mode!=='guest';$('#saveProfile').textContent=mode==='login'?'Log in':mode==='signup'?'Create account':'Save preferences'}
 document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authTab(b.dataset.auth));
 $('#profileForm').onsubmit=async e=>{e.preventDefault();try{const p={name:$('#name').value||'Guest',address:$('#address').value,city:$('#city').value,budget:Number($('#budget').value),diet:$('#diet').value,allergens:$('#allergens').value.split(',').map(s=>s.trim()).filter(Boolean)};if(authMode==='guest'){applyProfile(await api('/api/profile',{method:'PATCH',body:p}))}else{const credentials={email:$('#email').value,password:$('#password').value};const r=await api('/api/auth/'+authMode,{method:'POST',body:authMode==='signup'?{...credentials,profile:p}:credentials,auth:false});setToken(r.token);applyProfile(r.profile);$('#conversation').replaceChildren();$('#password').value=''}quickActions([]);renderCart(await api('/api/cart'));$('#profileDialog').close();toast('Profile saved')}catch(err){$('#profileError').textContent=err.message}}
-$('#logout').onclick=async()=>{setToken('');localStorage.removeItem('twiggy-token');$('#profileDialog').close();await init();resetChat();toast('Switched to a new guest account')};
+$('#logout').onclick=async()=>{setToken('');localStorage.removeItem('twiggy-token');$('#profileDialog').close();await init().then(()=>loadDiscovery());resetChat();toast('Switched to a new guest account')};
 async function loadOrders(){const orders=await api('/api/orders'),list=$('#ordersList');list.replaceChildren();if(!orders.length)list.append(el('p','','No orders yet.'));orders.forEach(o=>orderCard(o,list))}
 let orderRefreshTimer=null,ordersRefreshing=false;
 async function refreshOrders(){if(!$('#ordersDialog').open||ordersRefreshing)return;ordersRefreshing=true;try{await loadOrders()}catch{}finally{ordersRefreshing=false}}
 $('#ordersBtn').onclick=async()=>{try{await loadOrders();$('#ordersDialog').showModal();if(orderRefreshTimer)clearInterval(orderRefreshTimer);orderRefreshTimer=setInterval(refreshOrders,5000)}catch(e){toast(e.message)}};
 $('#ordersDialog').addEventListener('close',()=>{if(orderRefreshTimer){clearInterval(orderRefreshTimer);orderRefreshTimer=null}});
 $('#closeOrders').onclick=()=>$('#ordersDialog').close();
+
+$('#discoverySearch')?.addEventListener('submit',e=>{e.preventDefault();loadDiscovery($('#discoveryQuery').value.trim())});
+document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b===button));
+ $('#discoveryQuery').value=button.dataset.category||'';
+ loadDiscovery(button.dataset.category||'');
+}));
+$('#openGenie')?.addEventListener('click',()=>send('Help me choose a meal based on my mood and budget'));
 init();
