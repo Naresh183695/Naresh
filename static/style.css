@@ -198,3 +198,94 @@ label input:focus,label select:focus{border-color:#e8a17e;outline:0;box-shadow:0
  .conversation{padding-inline:13px}
  .cart-panel{top:66px}
 }
+
+
+/* Food-discovery homepage — layout and components, not a palette-only tweak */
+.discovery-hero{position:relative;display:flex;align-items:center;min-height:245px;overflow:hidden;padding:30px 34px;border-radius:24px;background:linear-gradient(112deg,#2b1711 0%,#66301e 58%,#9d4825 100%);color:#fff;box-shadow:0 16px 36px rgba(63,31,18,.16)}
+.discovery-copy{position:relative;z-index:2;max-width:55%}
+.discovery-copy .hero-label{color:#ffc49e;font-size:9px;letter-spacing:1.8px;font-weight:800}
+.discovery-copy h2{font-size:clamp(36px,4.2vw,54px);line-height:.98;letter-spacing:-2.7px;margin:14px 0;color:#fff}
+.discovery-copy h2 em{font-style:normal;color:#ffad71}
+.discovery-copy p{max-width:330px;color:#f4d9c9;line-height:1.65;font-size:12px}
+.discovery-visual{position:absolute;right:9%;top:50%;transform:translateY(-50%);width:220px;height:210px;border-radius:50%;background:radial-gradient(circle,#ffbd7e 0 38%,#ed7d43 39% 41%,#7f3822 42% 64%,transparent 65%);display:grid;place-items:center}
+.food-center{display:grid;place-items:center;width:115px;height:115px;border-radius:50%;background:#fff4df;font-size:66px;box-shadow:0 12px 28px #28120d70;transform:rotate(-9deg)}
+.food-orbit{position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#fff;color:#422216;font-size:26px;box-shadow:0 8px 18px #1c0d0a55}
+.orbit-one{top:4px;right:15px}.orbit-two{bottom:8px;left:8px}.orbit-three{bottom:0;right:12px}
+.hero-stamp{position:absolute;right:25px;top:19px;border:1px solid #ffcc9c88;border-radius:12px;padding:8px 11px;color:#ffd5b4;font-size:8px;line-height:1.5;letter-spacing:1.4px;transform:rotate(7deg);text-align:center}
+.hero-stamp b{color:#fff;font-size:10px}
+.discovery-search{display:flex;align-items:center;gap:12px;margin:18px 0 15px;padding:7px 8px 7px 16px;background:#fff;border:1px solid #eee0d8;border-radius:15px;box-shadow:0 7px 22px rgba(68,38,23,.055)}
+.discovery-search>span{font-size:25px;color:#9b8172}
+.discovery-search input{flex:1;min-width:0;border:0;outline:0!important;background:transparent;padding:11px 0;font-size:12px;color:var(--ink)}
+.discovery-search button{padding:11px 19px;border-radius:10px;background:#29201b;color:white;font-weight:750;font-size:11px}
+.category-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:none}
+.category-strip::-webkit-scrollbar{display:none}
+.category-chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #eee2db;border-radius:999px;background:#fff;color:#594c44;font-size:11px;font-weight:700;white-space:nowrap}
+.category-chip span{font-size:16px}
+.category-chip.active{background:#2c211c;border-color:#2c211c;color:#fff}
+.offer-banner{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:132px;margin:12px 0 24px;padding:20px 25px;border-radius:18px;overflow:hidden;background:linear-gradient(105deg,#fff0e3,#ffe0c9);border:1px solid #f5d7c3}
+.offer-banner>div:first-child>span{font-size:8px;letter-spacing:1.8px;font-weight:850;color:#c25b2d}
+.offer-banner h3{margin:8px 0 5px;font-size:21px;line-height:1.05;letter-spacing:-.8px;color:#4d291b}
+.offer-banner p{margin:0;font-size:10px;color:#85614d}
+.offer-art{position:absolute;right:32px;top:50%;transform:translateY(-50%) rotate(-9deg);font-size:76px;filter:drop-shadow(0 9px 10px #a14c2835)}
+.offer-art i{position:absolute;right:-8px;top:0;font-size:26px;color:#e85b2a}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 0 12px}
+.section-heading .eyebrow{margin:0 0 5px;color:#b27659}
+.section-heading h2{font-size:21px;letter-spacing:-.8px;margin:0;color:#2d241f}
+.live-note{font-size:9px;color:#8b7b70;white-space:nowrap;padding-bottom:3px}
+.live-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#27a36a;margin-right:5px}
+.discovery-status{font-size:10px;color:#94857b;margin:0 0 10px}
+.restaurant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.restaurant-tile{overflow:hidden;background:#fff;border:1px solid #eee3dc;border-radius:17px;box-shadow:0 5px 17px rgba(60,37,24,.045);transition:transform .18s,box-shadow .18s}
+.restaurant-tile:hover{transform:translateY(-3px);box-shadow:0 13px 25px rgba(60,37,24,.1)}
+.restaurant-art{position:relative;display:grid;place-items:center;height:112px;overflow:hidden;background:radial-gradient(circle at 50% 65%,#fff4df,#f3b17e 52%,#d77d4d);isolation:isolate}
+.restaurant-art:before,.restaurant-art:after{content:"";position:absolute;border-radius:50%;border:1px solid #fff9;z-index:-1}
+.restaurant-art:before{width:150px;height:150px}.restaurant-art:after{width:205px;height:205px}
+.restaurant-art.art-1{background:radial-gradient(circle at 50% 65%,#fff1d9,#f1c17e 52%,#b98b50)}
+.restaurant-art.art-2{background:radial-gradient(circle at 50% 65%,#fff0e8,#ed9b80 52%,#bc5b47)}
+.restaurant-art.art-3{background:radial-gradient(circle at 50% 65%,#f9f0dc,#b8c38b 52%,#748b56)}
+.restaurant-art.art-4{background:radial-gradient(circle at 50% 65%,#fff0dc,#e8a65c 52%,#aa623b)}
+.restaurant-art.art-5{background:radial-gradient(circle at 50% 65%,#fff1f0,#dba4ad 52%,#9c5a6d)}
+.art-emoji{font-size:53px;filter:drop-shadow(0 8px 7px #4c251c55);transform:rotate(-8deg)}
+.art-tag{position:absolute;left:10px;top:9px;padding:5px 7px;border-radius:6px;background:#fff;color:#8e472a;font-size:7px;letter-spacing:1px;font-weight:850}
+.restaurant-body{padding:12px}
+.restaurant-title{display:flex;justify-content:space-between;align-items:start;gap:7px}
+.restaurant-title h3{margin:0;font-size:13px;line-height:1.35;color:#30251f}
+.rating-pill{flex:0 0 auto;background:#eaf6ed;color:#247d45;padding:4px 6px;border-radius:6px;font-size:9px;font-weight:800}
+.restaurant-cuisine{font-size:9px;color:#8b7c72;margin:5px 0}
+.restaurant-meta{font-size:9px;color:#b4542e;font-weight:700}
+.restaurant-sample{min-height:27px;font-size:9px;line-height:1.5;color:#8a7c73;margin:7px 0}
+.restaurant-action{width:100%;padding:9px;border-radius:9px;background:#fff1e8;color:#c04e24;border:1px solid #f3d9c9;font-size:10px;font-weight:800}
+.restaurant-action:hover{background:#ffe3d3}
+.menu-heading{margin:27px 0 10px;padding:17px;border:1px solid #eee2da;border-radius:15px;background:#fff}
+.menu-heading h2{font-size:17px}
+.menu-heading p{margin:5px 0 0;color:#887b72;font-size:10px}
+.genie-link{padding:9px 12px;border-radius:9px;background:#2d211b;color:#fff;font-size:10px;font-weight:750;white-space:nowrap}
+@media(max-width:850px){.restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery-visual{right:4%;width:175px;height:175px}.food-center{width:95px;height:95px;font-size:54px}.hero-stamp{right:14px}}
+@media(max-width:590px){
+ .discovery-hero{min-height:190px;padding:20px;border-radius:18px}
+ .discovery-copy{max-width:62%}
+ .discovery-copy h2{font-size:34px;letter-spacing:-1.8px}
+ .discovery-copy p{font-size:10px;line-height:1.5}
+ .discovery-visual{right:-19px;width:137px;height:137px}
+ .food-center{width:75px;height:75px;font-size:43px}
+ .food-orbit{width:35px;height:35px;font-size:19px;border-radius:11px}
+ .hero-stamp{top:9px;right:9px;padding:5px;font-size:6px}
+ .hero-stamp b{font-size:7px}
+ .discovery-search{margin:13px 0 11px;padding-left:11px;gap:7px}
+ .discovery-search input{font-size:10px}
+ .discovery-search button{padding:10px 12px;font-size:10px}
+ .category-strip{margin-inline:-1px;gap:7px}
+ .category-chip{padding:8px 11px;font-size:10px}
+ .offer-banner{min-height:112px;padding:15px;margin:8px 0 20px}
+ .offer-banner h3{font-size:18px}
+ .offer-art{font-size:57px;right:17px}
+ .section-heading h2{font-size:18px}
+ .restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .restaurant-art{height:86px}
+ .art-emoji{font-size:42px}
+ .restaurant-body{padding:9px}
+ .restaurant-title h3{font-size:11px}
+ .restaurant-cuisine,.restaurant-meta,.restaurant-sample{font-size:8px}
+ .restaurant-action{font-size:9px;padding:8px 4px}
+ .menu-heading{padding:12px}
+}
